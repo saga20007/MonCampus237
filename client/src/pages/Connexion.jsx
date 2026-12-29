@@ -19,7 +19,7 @@ export default function Connexion() {
     try {
       const { token } = await api("/auth/login", { email, motDePasse });
       localStorage.setItem("token", token);
-      navigate("/tableau-de-bord");
+      navigate(sessionStorage.getItem("recherche") !== null ? "/epreuves" : "/tableau-de-bord");
     } catch (err) {
       setErreur(err.message);
     } finally {

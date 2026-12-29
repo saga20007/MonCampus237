@@ -17,6 +17,7 @@ app.use("/api/ecoles", require("./routes/ecoles"));
 app.use("/api/epreuves", require("./routes/epreuves"));
 app.use("/api/questions", require("./routes/questions"));
 app.use("/api/moi", require("./routes/moi"));
+app.use("/api/public", require("./routes/public"));
 
 // Gestion centralisée des erreurs
 app.use((erreur, req, res, next) => {

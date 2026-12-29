@@ -118,3 +118,5 @@
 }
 .acc-liste small { margin-left: auto; color: #6b7a71; white-space: nowrap; }
 .acc-illustration img { width: 100%; max-width: 380px; display: block; }
+button.acc-matiere { background: #fff; cursor: pointer; }
+.acc-liste a { color: inherit; text-decoration: none; }

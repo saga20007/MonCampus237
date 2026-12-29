@@ -9,7 +9,7 @@ import "../epreuves.css";
 
 function Liste({ user }) {
   const [filtres, setFiltres] = useState({
-    ecole: user.ecole, filiere: user.filiere, niveau: "", matiere: "", annee: "",
+    ecole: user.ecole, filiere: user.filiere, niveau: "", matiere: sessionStorage.getItem("recherche") || "", annee: "",
     type: "", semestre: "",
   });
   const [ecoles, setEcoles] = useState([]);
@@ -18,6 +18,7 @@ function Liste({ user }) {
   const [favoris, setFavoris] = useState([]);
   const [erreur, setErreur] = useState("");
   const [ouvert, setOuvert] = useState(false);
+  useEffect(() => { sessionStorage.removeItem("recherche"); }, []);
 
   const changer = (nom, valeur) => setFiltres((f) => ({ ...f, [nom]: valeur }));
   const niveaux = filieres.find((f) => f._id === filtres.filiere)?.niveaux

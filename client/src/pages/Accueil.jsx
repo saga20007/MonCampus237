@@ -1,8 +1,10 @@
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight, Atom, BookOpen, Calculator, ChartColumn, Code,
   FileText, FlaskConical, Flame, GraduationCap, Search,
 } from "lucide-react";
+import { api } from "../api";
 import "../accueil.css";
 
 const matieres = [
@@ -14,20 +16,29 @@ const matieres = [
   { nom: "Français", icone: BookOpen },
 ];
 
-const exemples = [
-  "Mathématiques - Niveau I - 2026",
-  "Physique - Niveau II - 2026",
-  "Informatique - Niveau I - 2026",
-  "Analyse - Niveau II - 2026",
-];
+function ilYa(date) {
+  const jours = Math.floor((Date.now() - new Date(date)) / 86400000);
+  return jours < 1 ? "Aujourd'hui" : `Il y a ${jours} j`;
+}
 
 export default function Accueil() {
+  const [texte, setTexte] = useState("");
+  const [dernieres, setDernieres] = useState([]);
   const navigate = useNavigate();
 
-  // Provisoire : la recherche demande de se connecter
-  function rechercher(e) {
+  useEffect(() => {
+    api("/public/dernieres").then(setDernieres).catch(() => setDernieres([]));
+  }, []);
+
+  // La recherche est gardée, même s'il faut d'abord se connecter
+  function chercher(mot) {
+    sessionStorage.setItem("recherche", mot);
+    navigate("/epreuves");
+  }
+
+  function soumettre(e) {
     e.preventDefault();
-    navigate("/connexion");
+    chercher(texte.trim());
   }
 
   return (
@@ -39,8 +50,8 @@ export default function Accueil() {
           </Link>
           <nav className="acc-liens">
             <Link to="/">Accueil</Link>
-            <a href="#epreuves">Épreuves</a>
-            <span>Entraide <small>Bientôt</small></span>
+            <Link to="/epreuves">Épreuves</Link>
+            <Link to="/epreuves">Entraide</Link>
             <span>Livres <small>Bientôt</small></span>
           </nav>
           <div className="acc-actions">
@@ -57,13 +68,14 @@ export default function Accueil() {
             <h2>Tes épreuves, ton entraide, ta réussite !</h2>
             <p>Accède aux anciennes épreuves et pose tes questions en toute simplicité.</p>
           </div>
-            <picture className="acc-illustration">
+          <picture className="acc-illustration">
             <source media="(min-width: 900px)" srcSet="/etudiant.png" />
             <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" />
-            </picture>
-          <form className="acc-recherche" onSubmit={rechercher}>
+          </picture>
+          <form className="acc-recherche" onSubmit={soumettre}>
             <Search size={20} />
-            <input aria-label="Rechercher" placeholder="Matière, filière, année..." />
+            <input aria-label="Rechercher une matière" placeholder="Rechercher une matière..."
+              value={texte} onChange={(e) => setTexte(e.target.value)} />
             <button>Rechercher</button>
           </form>
         </div>
@@ -73,23 +85,25 @@ export default function Accueil() {
         <h3><Flame size={20} /> Matières populaires</h3>
         <div className="acc-matieres">
           {matieres.map(({ nom, icone: Icone }) => (
-            <Link key={nom} to="/connexion" className="acc-matiere">
+            <button key={nom} className="acc-matiere" onClick={() => chercher(nom)}>
               <Icone size={26} /> {nom}
-            </Link>
+            </button>
           ))}
         </div>
 
-        <div className="acc-titre" id="epreuves">
-          <h3><Flame size={20} /> Dernières épreuves (exemples)</h3>
-          <Link to="/connexion">Voir tout <ArrowRight size={16} /></Link>
+        <div className="acc-titre">
+          <h3><Flame size={20} /> Dernières épreuves</h3>
+          <Link to="/epreuves">Voir tout <ArrowRight size={16} /></Link>
         </div>
+        {dernieres.length === 0 && <p>Les premières épreuves arrivent bientôt.</p>}
         <ul className="acc-liste">
-            {exemples.map((titre, i) => (
-                <li key={titre}>
-                <FileText size={20} /> {titre}
-                <small>Il y a {i + 1} j</small>
-                </li>
-            ))}
+          {dernieres.map((x) => (
+            <li key={x._id}>
+              <FileText size={20} />
+              <Link to={`/epreuves/${x._id}`}>{x.matiere} - {x.niveau} - {x.annee}</Link>
+              <small>{ilYa(x.createdAt)}</small>
+            </li>
+          ))}
         </ul>
       </main>
 
