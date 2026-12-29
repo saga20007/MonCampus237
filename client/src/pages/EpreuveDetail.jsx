@@ -6,6 +6,7 @@ import Gabarit from "../components/Gabarit";
 import Apercu from "../components/Apercu";
 import Questions from "../components/Questions";
 import "../detail.css";
+import { precision } from "../types";
 
 function Detail({ user }) {
   const { id } = useParams();
@@ -27,6 +28,7 @@ function Detail({ user }) {
       <Link to="/epreuves" className="retour-liste"><ArrowLeft size={18} /> Retour</Link>
       <h1>{epreuve.matiere} - {epreuve.niveau} - {epreuve.annee}</h1>
       <p>{epreuve.ecole?.nom} · {epreuve.filiere?.nom}</p>
+      <p>{precision(epreuve)}</p>
       {erreur && <p className="erreur">{erreur}</p>}
 
       <div className="detail">

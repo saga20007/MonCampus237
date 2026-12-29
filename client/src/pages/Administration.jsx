@@ -4,6 +4,7 @@ import { CircleCheck, Trash2 } from "lucide-react";
 import { api, chargerFichier } from "../api";
 import Miniature from "../components/Miniature";
 import Gabarit from "../components/Gabarit";
+import { TYPES, precision } from "../types";
 
 function Gestion() {
   const [ecoles, setEcoles] = useState([]);
@@ -110,6 +111,19 @@ function Gestion() {
           <label>Année
             <input name="annee" type="number" min="2000" defaultValue="2026" required />
           </label>
+                    <label>Type
+            <select name="type" required defaultValue="">
+              <option value="">Choisir</option>
+              {Object.entries(TYPES).map(([v, nom]) => <option key={v} value={v}>{nom}</option>)}
+            </select>
+          </label>
+          <label>Semestre
+            <select name="semestre" required defaultValue="">
+              <option value="">Choisir</option>
+              <option value="1">Semestre 1</option>
+              <option value="2">Semestre 2</option>
+            </select>
+          </label>
           <label>Épreuve (PDF, 5 Mo maximum)
             <input name="epreuve" type="file" accept="application/pdf" required />
           </label>
@@ -131,7 +145,8 @@ function Gestion() {
             <div className="infos">
               <strong>{x.matiere} - {x.niveau} - {x.annee}</strong>
               <div>{x.ecole?.nom}</div>
-                <div>{x.filiere?.nom} · {Math.ceil(x.taille / 1024)} Ko</div>
+              <div>{precision(x)}</div>
+              <div>{x.filiere?.nom} · {Math.ceil(x.taille / 1024)} Ko</div>
               <div className="statut"><CircleCheck size={16} /> Validée</div>
               <div className="actions">
                 <button type="button" onClick={() => ouvrir(x.id)}>Voir</button>

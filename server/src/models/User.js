@@ -13,6 +13,8 @@ const userSchema = new mongoose.Schema(
     ecole: { type: mongoose.Schema.Types.ObjectId, ref: "Ecole", required: true },
     filiere: { type: mongoose.Schema.Types.ObjectId, ref: "Filiere", required: true },
     niveau: { type: String, required: true },
+        favoris: [{ type: mongoose.Schema.Types.ObjectId, ref: "Epreuve" }],
+    recentes: [{ type: mongoose.Schema.Types.ObjectId, ref: "Epreuve" }],
   },
   { timestamps: true }
 );

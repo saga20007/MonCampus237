@@ -5,6 +5,7 @@ const Epreuve = require("../models/Epreuve");
 const Filiere = require("../models/Filiere");
 const { dossier } = require("../middlewares/upload");
 const Question = require("../models/Question");
+const User = require("../models/User");
 
 const effacer = (nom) => fs.rm(path.join(dossier, nom), { force: true });
 
@@ -24,6 +25,8 @@ const publique = (e) => ({
   niveau: e.niveau,
   matiere: e.matiere,
   annee: e.annee,
+  type: e.type,
+  semestre: e.semestre,
   taille: e.fichier.taille,
   tailleCorrige: e.corrige?.taille || null,
   ajouteeLe: e.createdAt,
@@ -36,8 +39,8 @@ exports.ajouter = async (req, res) => {
   let garder = false;
 
   try {
-    const { ecole, filiere, niveau, matiere, annee } = req.body || {};
-    const champs = [ecole, filiere, niveau, matiere, annee];
+    const { ecole, filiere, niveau, matiere, annee, type, semestre } = req.body || {};
+    const champs = [ecole, filiere, niveau, matiere, annee, type, semestre];
 
     if (!pdf || champs.some((c) => typeof c !== "string" || !c.trim())) {
       return res.status(400).json({ message: "Tous les champs et le PDF sont obligatoires" });
@@ -56,6 +59,9 @@ exports.ajouter = async (req, res) => {
     if (!Number.isInteger(an) || an < 2000 || an > new Date().getFullYear() + 1) {
       return res.status(400).json({ message: "Année invalide" });
     }
+    if (!["controle", "examen", "rattrapage", "td"].includes(type) || !["1", "2"].includes(semestre)) {
+      return res.status(400).json({ message: "Type ou semestre invalide" });
+    }
     for (const f of recus) {
       if (!(await estUnPDF(f.path))) {
         return res.status(400).json({ message: "Un des fichiers n'est pas un vrai PDF" });
@@ -65,6 +71,8 @@ exports.ajouter = async (req, res) => {
     const epreuve = await Epreuve.create({
       ecole, filiere, niveau, matiere,
       annee: an,
+      type,
+      semestre: Number(semestre),
       fichier: { nom: pdf.filename, taille: pdf.size },
       corrige: corrige ? { nom: corrige.filename, taille: corrige.size } : undefined,
       statut: "validee",
@@ -80,6 +88,9 @@ exports.ajouter = async (req, res) => {
 exports.lister = async (req, res) => {
   const { ecole, filiere, niveau, matiere, annee } = req.query;
   const filtre = { statut: "validee" };
+  const { type, semestre } = req.query;
+  if (typeof type === "string" && type) filtre.type = type;
+  if (Number(semestre)) filtre.semestre = Number(semestre);
 
   if (mongoose.isValidObjectId(ecole)) filtre.ecole = ecole;
   if (mongoose.isValidObjectId(filiere)) filtre.filiere = filiere;
@@ -137,5 +148,12 @@ exports.details = async (req, res) => {
         .populate("filiere", "nom")
     : null;
   if (!e) return res.status(404).json({ message: "Épreuve introuvable" });
+    // Garde les 10 dernières épreuves consultées, la plus récente en premier
+  await User.updateOne({ _id: req.user.id }, { $pull: { recentes: e._id } });
+  await User.updateOne(
+    { _id: req.user.id },
+    { $push: { recentes: { $each: [e._id], $position: 0, $slice: 10 } } }
+  );
   res.json(publique(e));
 };
+exports.publique = publique;

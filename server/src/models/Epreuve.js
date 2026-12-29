@@ -12,6 +12,8 @@ const epreuveSchema = new mongoose.Schema(
     niveau: { type: String, required: true },
     matiere: { type: String, required: true, trim: true },
     annee: { type: Number, required: true },
+    type: { type: String, enum: ["controle", "examen", "rattrapage", "td"], required: true },
+    semestre: { type: Number, enum: [1, 2], required: true },
     fichier: { type: fichierSchema, required: true },
     corrige: fichierSchema,
     statut: { type: String, enum: ["en_attente", "validee"], default: "en_attente" },

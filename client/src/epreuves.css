@@ -26,3 +26,8 @@
   .cartes { grid-template-columns: repeat(3, 1fr); }
 }
 .miniature.grande { width: 100%; max-width: 240px; height: 300px; }
+.carte { position: relative; }
+.carte .etoile { position: absolute; top: 0.6rem; right: 0.6rem; z-index: 1; display: flex; padding: 0.35rem; background: #fff; color: #d97706; box-shadow: 0 2px 8px rgb(0 0 0 / 15%); }
+@media (min-width: 1100px) {
+  .filtres, .filtres.ouvert { grid-template-columns: repeat(3, 1fr); }
+}

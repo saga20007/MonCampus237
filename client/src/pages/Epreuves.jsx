@@ -1,18 +1,21 @@
 import { useEffect, useState } from "react";
-import { Download, Eye, FileText, Search, SlidersHorizontal } from "lucide-react";
-import { api, chargerFichier } from "../api";
-import Gabarit from "../components/Gabarit";
-import "../epreuves.css";
-import Miniature from "../components/Miniature";
 import { Link } from "react-router-dom";
+import { Download, Eye, Search, SlidersHorizontal, Star } from "lucide-react";
+import { api, chargerFichier } from "../api";
+import { TYPES, precision } from "../types";
+import Gabarit from "../components/Gabarit";
+import Miniature from "../components/Miniature";
+import "../epreuves.css";
 
 function Liste({ user }) {
   const [filtres, setFiltres] = useState({
     ecole: user.ecole, filiere: user.filiere, niveau: "", matiere: "", annee: "",
+    type: "", semestre: "",
   });
   const [ecoles, setEcoles] = useState([]);
   const [filieres, setFilieres] = useState([]);
   const [liste, setListe] = useState(null);
+  const [favoris, setFavoris] = useState([]);
   const [erreur, setErreur] = useState("");
   const [ouvert, setOuvert] = useState(false);
 
@@ -22,6 +25,7 @@ function Liste({ user }) {
 
   useEffect(() => {
     api("/ecoles").then(setEcoles).catch((e) => setErreur(e.message));
+    api("/moi/favoris").then(setFavoris).catch((e) => setErreur(e.message));
   }, []);
 
   useEffect(() => {
@@ -46,6 +50,15 @@ function Liste({ user }) {
     }, 300);
     return () => { actif = false; clearTimeout(attente); };
   }, [filtres]);
+
+  async function basculer(id) {
+    try {
+      const { favori } = await api(`/moi/favoris/${id}`, undefined, "POST");
+      setFavoris((f) => (favori ? [...f, id] : f.filter((x) => x !== id)));
+    } catch (e) {
+      setErreur(e.message);
+    }
+  }
 
   async function voir(id) {
     const onglet = window.open("", "_blank");
@@ -105,6 +118,17 @@ function Liste({ user }) {
         </select>
         <input aria-label="Année" type="number" placeholder="Toutes les années"
           value={filtres.annee} onChange={(e) => changer("annee", e.target.value)} />
+        <select aria-label="Type" value={filtres.type}
+          onChange={(e) => changer("type", e.target.value)}>
+          <option value="">Tous les types</option>
+          {Object.entries(TYPES).map(([v, nom]) => <option key={v} value={v}>{nom}</option>)}
+        </select>
+        <select aria-label="Semestre" value={filtres.semestre}
+          onChange={(e) => changer("semestre", e.target.value)}>
+          <option value="">Les deux semestres</option>
+          <option value="1">Semestre 1</option>
+          <option value="2">Semestre 2</option>
+        </select>
       </div>
 
       {erreur && <p className="erreur">{erreur}</p>}
@@ -114,9 +138,14 @@ function Liste({ user }) {
       <div className="cartes">
         {liste?.map((x) => (
           <article className="carte" key={x.id}>
+            <button className="etoile" onClick={() => basculer(x.id)}
+              aria-label={favoris.includes(x.id) ? "Retirer des favoris" : "Ajouter aux favoris"}>
+              <Star size={22} fill={favoris.includes(x.id) ? "currentColor" : "none"} />
+            </button>
             <Miniature id={x.id} taille={450} className="grande" onClick={() => voir(x.id)} />
             <h3>{x.matiere}</h3>
             <p>{x.niveau} · {x.annee}</p>
+            <p>{precision(x)}</p>
             <p>{x.filiere?.nom}</p>
             <p>{Math.ceil(x.taille / 1024)} Ko</p>
             <Link to={`/epreuves/${x.id}`}>Détail et questions</Link>

@@ -1,0 +1,14 @@
+.app.sombre { min-height: 100vh; background: #0f1512; color: #e6f2ea; color-scheme: dark; }
+.app.sombre .cote { background: #0b2014; }
+.app.sombre :is(.panneau, .carte, .bas, .recherche) { background: #17211b; border-color: #2b3a31; }
+.app.sombre :is(input, select, textarea) { background: #17211b; color: #e6f2ea; border-color: #2b3a31; }
+.app.sombre .panneaux > .panneau h2 { background: #17211b; }
+.app.sombre .contenu a, .app.sombre .bas .lien, .app.sombre .statut { color: #4ade80; }
+.app.sombre .contenu a.tuile, .app.sombre .contenu a.ligne { color: #e6f2ea; }
+.app.sombre .tuile svg { color: #4ade80; }
+.app.sombre .carte p, .app.sombre .outils button { color: #a7b8ad; }
+.app.sombre .clair, .app.sombre .onglets button:not(.actif) { background: transparent; color: #4ade80; }
+.app.sombre .etoile { background: #0f1512; color: #fbbf24; }
+.app.sombre .miniature { background: #0f1512; border-color: #2b3a31; }
+.app.sombre .ligne, .app.sombre .question { border-color: #2b3a31; }
+.app.sombre .erreur { color: #f87171; }
