@@ -1,0 +1,30 @@
+.retour-liste { display: inline-flex; align-items: center; gap: 0.3rem; }
+.detail { display: grid; gap: 1rem; align-items: start; }
+.actions-detail { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.actions-detail button { display: flex; align-items: center; gap: 0.4rem; }
+.onglets { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+.onglets button { background: #fff; color: var(--menu); border: 1px solid var(--bouton); }
+.onglets button.actif { background: var(--bouton); color: #fff; }
+.vers-questions { display: inline-block; margin-top: 0.75rem; }
+.apercu canvas { display: block; width: 100%; margin-top: 0.75rem; border: 1px solid #cbd5ce; }
+
+textarea { font: inherit; width: 100%; padding: 0.6rem; border: 1px solid #cbd5ce; border-radius: 8px; resize: vertical; }
+form.saisie { display: flex; gap: 0.5rem; align-items: end; }
+.saisie button { display: flex; padding: 0.7rem; }
+.question { padding: 1rem 0; border-bottom: 1px solid #e3eee6; }
+.texte-message { margin: 0.25rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.outils { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; font-size: 0.85rem; }
+.outils button { display: flex; align-items: center; gap: 0.25rem; padding: 0; background: none; color: #53635a; font-weight: 400; }
+.reponses { display: grid; gap: 0.75rem; margin: 0.75rem 0 0 0.5rem; padding-left: 0.75rem; border-left: 3px solid #d5efdd; }
+
+@media (min-width: 1100px) {
+  .detail { grid-template-columns: 3fr 2fr; }
+  .vers-questions { display: none; }
+    #questions {
+    position: sticky;
+    top: 1.5rem;
+    max-height: calc(100vh - 3rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}

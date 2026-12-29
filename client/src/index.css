@@ -1,0 +1,58 @@
+:root { --bouton: #15803d; --menu: #14532d; --fond: #f6fbf7; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  font-size: 16px;
+  background: var(--fond);
+  color: #14201a;
+}
+
+.auth {
+  width: min(100% - 2rem, 960px);
+  margin: 2rem auto;
+  display: grid;
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgb(20 83 45 / 12%);
+}
+
+.auth-panneau { display: none; background: var(--menu); color: #fff; padding: 3rem; }
+.auth-carte { padding: 2rem; }
+
+@media (min-width: 768px) {
+  .auth { grid-template-columns: 2fr 3fr; }
+  .auth-panneau { display: block; }
+}
+
+form, label { display: grid; gap: 0.35rem; }
+form { gap: 1rem; }
+
+input, select {
+  width: 100%;
+  font: inherit;
+  padding: 0.7rem;
+  border: 1px solid #cbd5ce;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.8rem 1.2rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--bouton);
+  color: #fff;
+  cursor: pointer;
+}
+
+button:disabled { opacity: 0.6; cursor: wait; }
+a { color: var(--bouton); }
+.erreur { color: #b91c1c; margin: 0; }
+.simple { width: min(100% - 2rem, 1280px); margin: 2rem auto; }
