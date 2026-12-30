@@ -5,6 +5,7 @@ import { api, chargerFichier } from "../api";
 import Miniature from "../components/Miniature";
 import Gabarit from "../components/Gabarit";
 import { TYPES, precision } from "../types";
+import { creerApercu } from "../apercuImage";
 
 function Gestion() {
   const [ecoles, setEcoles] = useState([]);
@@ -42,6 +43,7 @@ function Gestion() {
     setMessage("");
     setEnvoi(true);
     try {
+      donnees.append("apercu", await creerApercu(donnees.get("epreuve")), "apercu.jpg");
       await api("/epreuves", donnees);
       setMessage("Épreuve ajoutée");
       formulaire.elements.matiere.value = "";

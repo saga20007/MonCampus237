@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight, Atom, BookOpen, Calculator, ChartColumn, Code,
-  FileText, FlaskConical, Flame, GraduationCap, Search,
+   FlaskConical, Flame, GraduationCap, Search,
 } from "lucide-react";
 import { api } from "../api";
 import "../accueil.css";
+import Miniature from "../components/Miniature";
 
 const matieres = [
   { nom: "Mathématiques", icone: Calculator },
@@ -24,6 +25,13 @@ function ilYa(date) {
 export default function Accueil() {
   const [texte, setTexte] = useState("");
   const [dernieres, setDernieres] = useState([]);
+    const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    if (localStorage.getItem("token")) {
+      api("/auth/me").then((d) => setUser(d.user)).catch(() => setUser(null));
+    }
+  }, []);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -54,9 +62,15 @@ export default function Accueil() {
             <Link to="/epreuves">Entraide</Link>
             <span>Livres <small>Bientôt</small></span>
           </nav>
-          <div className="acc-actions">
-            <Link to="/connexion" className="acc-bouton clair">Connexion</Link>
-            <Link to="/inscription" className="acc-bouton">Inscription</Link>
+            <div className="acc-actions">
+            {user ? (
+              <Link to="/tableau-de-bord" className="acc-bouton">Bonjour {user.nom}</Link>
+            ) : (
+              <>
+                <Link to="/connexion" className="acc-bouton clair">Connexion</Link>
+                <Link to="/inscription" className="acc-bouton">Inscription</Link>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -99,7 +113,7 @@ export default function Accueil() {
         <ul className="acc-liste">
           {dernieres.map((x) => (
             <li key={x._id}>
-              <FileText size={20} />
+              <Miniature id={x._id} onClick={() => navigate(`/epreuves/${x._id}`)} />
               <Link to={`/epreuves/${x._id}`}>{x.matiere} - {x.niveau} - {x.annee}</Link>
               <small>{ilYa(x.createdAt)}</small>
             </li>

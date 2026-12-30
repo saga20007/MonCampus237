@@ -16,6 +16,7 @@ const epreuveSchema = new mongoose.Schema(
     semestre: { type: Number, enum: [1, 2], required: true },
     fichier: { type: fichierSchema, required: true },
     corrige: fichierSchema,
+    apercu: String,
     statut: { type: String, enum: ["en_attente", "validee"], default: "en_attente" },
     ajoutePar: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   },

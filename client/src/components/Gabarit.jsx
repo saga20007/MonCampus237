@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   BookOpen, FileText, GraduationCap, House, KanbanSquare, LogOut, Moon, Sun,
-  Menu, MessageCircle, MessagesSquare, NotebookPen, Settings, User,
+  Menu, MessageCircle, MessagesSquare, NotebookPen, Settings, Globe, User,
 } from "lucide-react";
 import { api } from "../api";
 import "../gabarit.css";
@@ -10,6 +10,7 @@ import "../theme.css";
 
 // Sans "lien", le module est affiché comme "Bientôt"
 const modules = [
+  { nom: "Accueil", icone: Globe, lien: "/" },
   { nom: "Tableau de bord", icone: House, lien: "/tableau-de-bord" },
   { nom: "Épreuves", icone: FileText, lien: "/epreuves" },
   { nom: "Questions", icone: MessageCircle },

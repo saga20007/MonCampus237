@@ -9,16 +9,20 @@ fs.mkdirSync(dossier, { recursive: true });
 const recevoir = multer({
   storage: multer.diskStorage({
     destination: dossier,
-    filename: (req, file, cb) => cb(null, `${crypto.randomUUID()}.pdf`),
+      // filename
+    filename: (req, file, cb) =>
+    cb(null, `${crypto.randomUUID()}${file.fieldname === "apercu" ? ".jpg" : ".pdf"}`),
   }),
-  limits: { fileSize: 5 * 1024 * 1024, files: 2 },
+    limits: { fileSize: 5 * 1024 * 1024, files: 3 },
   fileFilter: (req, file, cb) => {
-    if (file.mimetype === "application/pdf") return cb(null, true);
+    const attendu = file.fieldname === "apercu" ? "image/jpeg" : "application/pdf";
+    if (file.mimetype === attendu) return cb(null, true);
     const erreur = new Error("Seuls les fichiers PDF sont acceptés");
     erreur.status = 400;
     cb(erreur);
   },
 }).fields([
+  { name: "apercu", maxCount: 1 },
   { name: "epreuve", maxCount: 1 },
   { name: "corrige", maxCount: 1 },
 ]);
