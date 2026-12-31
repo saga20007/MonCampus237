@@ -13,7 +13,7 @@ router.get("/dernieres", async (req, res) => {
 });
 router.get("/apercu/:id", async (req, res) => {
   const e = mongoose.isValidObjectId(req.params.id)
-    ? await Epreuve.findOne({ _id: req.params.id, statut: "validee" })
+    ? await Epreuve.findById(req.params.id)
     : null;
   if (!e?.apercu) return res.status(404).end();
   res.sendFile(path.join(dossier, e.apercu));

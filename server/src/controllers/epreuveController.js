@@ -6,6 +6,7 @@ const Filiere = require('../models/Filiere');
 const Question = require('../models/Question');
 const User = require('../models/User');
 const { dossier } = require('../middlewares/upload');
+const { peutGerer, filtreGestion } = require('../droits');
 
 const effacer = (nom) => (nom ? fs.rm(path.join(dossier, nom), { force: true }) : Promise.resolve());
 
@@ -20,6 +21,7 @@ async function estUnPDF(chemin) {
 // Ne renvoie pas les noms des fichiers stockés
 const publique = (e) => ({
   id: e._id,
+  statut: e.statut,
   ecole: e.ecole,
   filiere: e.filiere,
   niveau: e.niveau,
@@ -32,6 +34,12 @@ const publique = (e) => ({
   tailleCorrige: e.corrige?.taille || null,
   ajouteeLe: e.createdAt,
 });
+
+const lire = (filtre) => Epreuve.find(filtre)
+  .sort({ createdAt: -1 })
+  .limit(100)
+  .populate('ecole', 'nom')
+  .populate('filiere', 'nom');
 
 exports.ajouter = async (req, res) => {
   const pdf = req.files?.epreuve?.[0];
@@ -57,8 +65,13 @@ exports.ajouter = async (req, res) => {
       return res.status(400).json({ message: 'Filière ou niveau incorrect' });
     }
 
-    if (req.compte.role === 'responsable' && String(req.compte.filiere) !== filiere) {
-      return res.status(403).json({ message: "Ce n'est pas ta filière" });
+    // Un étudiant propose pour sa filière, les autres selon leurs droits
+    const etudiant = req.compte.role === 'etudiant';
+    const autorise = etudiant
+      ? String(req.compte.filiere) === filiere
+      : peutGerer(req.compte, { ecole, filiere });
+    if (!autorise) {
+      return res.status(403).json({ message: 'Action non autorisée ici' });
     }
 
     const an = Number(annee);
@@ -76,8 +89,14 @@ exports.ajouter = async (req, res) => {
       }
     }
 
+    if (etudiant) {
+      const enAttente = await Epreuve.countDocuments({ ajoutePar: req.compte._id, statut: 'en_attente' });
+      if (enAttente >= 5) {
+        return res.status(429).json({ message: 'Tu as déjà 5 propositions en attente' });
+      }
+    }
+
     const epreuve = await Epreuve.create({
-      apercu: apercu?.filename,
       ecole,
       filiere,
       niveau,
@@ -87,7 +106,8 @@ exports.ajouter = async (req, res) => {
       semestre: Number(semestre),
       fichier: { nom: pdf.filename, taille: pdf.size },
       corrige: corrige ? { nom: corrige.filename, taille: corrige.size } : undefined,
-      statut: 'validee',
+      apercu: apercu?.filename,
+      statut: etudiant ? 'en_attente' : 'validee',
       ajoutePar: req.compte._id,
     });
 
@@ -117,26 +137,47 @@ exports.lister = async (req, res) => {
     }
     if (Number(annee)) filtre.annee = Number(annee);
 
-    const liste = await Epreuve.find(filtre)
-      .sort({ createdAt: -1 })
-      .limit(100)
-      .populate('ecole', 'nom')
-      .populate('filiere', 'nom');
-
-    res.json(liste.map(publique));
+    res.json((await lire(filtre)).map(publique));
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: 'Erreur lors de la récupération des épreuves' });
   }
 };
 
+exports.attente = async (req, res) => {
+  const filtre = { statut: 'en_attente', ...filtreGestion(req.compte) };
+  res.json((await lire(filtre)).map(publique));
+};
+
+exports.mesPropositions = async (req, res) => {
+  res.json((await lire({ ajoutePar: req.user.id })).map(publique));
+};
+
+exports.valider = async (req, res) => {
+  const { id } = req.params;
+  const e = mongoose.isValidObjectId(id) ? await Epreuve.findById(id) : null;
+  if (!e) return res.status(404).json({ message: 'Épreuve introuvable' });
+  if (!peutGerer(req.compte, e)) {
+    return res.status(403).json({ message: 'Action non autorisée ici' });
+  }
+  e.statut = 'validee';
+  await e.save();
+  res.json({ message: 'Épreuve validée' });
+};
+
 exports.telecharger = async (req, res) => {
   try {
     const { id } = req.params;
     const corrige = req.query.type === 'corrige';
-    const e = mongoose.isValidObjectId(id)
-      ? await Epreuve.findOne({ _id: id, statut: 'validee' })
-      : null;
+    let e = mongoose.isValidObjectId(id) ? await Epreuve.findById(id) : null;
+
+    // En attente : visible par l'auteur et par ceux qui valident
+    if (e && e.statut !== 'validee') {
+      const compte = await User.findById(req.user.id);
+      const autorise = compte
+        && (peutGerer(compte, e) || String(e.ajoutePar) === String(compte._id));
+      if (!autorise) e = null;
+    }
 
     const fichier = corrige ? e?.corrige : e?.fichier;
     if (!fichier?.nom) return res.status(404).json({ message: 'Fichier introuvable' });
@@ -157,13 +198,12 @@ exports.supprimer = async (req, res) => {
     const e = mongoose.isValidObjectId(id) ? await Epreuve.findById(id) : null;
     if (!e) return res.status(404).json({ message: 'Épreuve introuvable' });
 
-    if (req.compte.role === 'responsable' && String(req.compte.filiere) !== String(e.filiere)) {
-      return res.status(403).json({ message: "Ce n'est pas ta filière" });
+    if (!peutGerer(req.compte, e)) {
+      return res.status(403).json({ message: 'Action non autorisée ici' });
     }
 
     await e.deleteOne();
     await Question.deleteMany({ epreuve: e._id });
-
     await Promise.all([
       effacer(e.fichier.nom),
       effacer(e.corrige?.nom),

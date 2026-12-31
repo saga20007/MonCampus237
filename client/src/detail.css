@@ -28,3 +28,4 @@ form.saisie { display: flex; gap: 0.5rem; align-items: end; }
     overscroll-behavior: contain;
   }
 }
+.onglets + .panneau { margin-top: 1.25rem; }

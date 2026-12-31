@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const Question = require("../models/Question");
 const Epreuve = require("../models/Epreuve");
+const { peutGerer, estGestionnaire } = require("../droits");
 
 const lireTexte = (req) => {
   const t = req.body?.texte;
@@ -10,7 +11,7 @@ const lireTexte = (req) => {
 const trouver = (Modele, id) => (mongoose.isValidObjectId(id) ? Modele.findById(id) : null);
 
 function publique(message, user) {
-  const moderateur = ["admin", "responsable"].includes(user.role);
+  const moderateur = estGestionnaire(user);
   return {
     id: message._id,
     texte: message.texte,
@@ -71,9 +72,8 @@ exports.supprimer = async (req, res) => {
   if (!question) return res.status(404).json({ message: "Question introuvable" });
 
   const epreuve = await Epreuve.findById(question.epreuve);
-  if (req.compte.role === "responsable"
-      && String(req.compte.filiere) !== String(epreuve?.filiere)) {
-    return res.status(403).json({ message: "Ce n'est pas ta filière" });
+    if (!epreuve || !peutGerer(req.compte, epreuve)) {
+    return res.status(403).json({ message: "Action non autorisée ici" });
   }
 
   const { reponseId } = req.params;

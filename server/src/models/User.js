@@ -7,14 +7,33 @@ const userSchema = new mongoose.Schema(
     motDePasse: { type: String, required: true, select: false },
     role: {
       type: String,
-      enum: ["etudiant", "responsable", "admin"],
+      enum: ["etudiant", "responsable", "responsable_ecole", "admin"],
       default: "etudiant",
     },
-    ecole: { type: mongoose.Schema.Types.ObjectId, ref: "Ecole", required: true },
-    filiere: { type: mongoose.Schema.Types.ObjectId, ref: "Filiere", required: true },
-    niveau: { type: String, required: true },
-        favoris: [{ type: mongoose.Schema.Types.ObjectId, ref: "Epreuve" }],
-    recentes: [{ type: mongoose.Schema.Types.ObjectId, ref: "Epreuve" }],
+    ecole: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Ecole",
+      required: function () { return this.role !== "admin"; },
+    },
+    filiere: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Filiere",
+      required: function () { return ["etudiant", "responsable"].includes(this.role); },
+    },
+    niveau: {
+      type: String,
+      required: function () { return ["etudiant", "responsable"].includes(this.role); },
+    },
+
+    recentes: {
+      type: [{ type: mongoose.Schema.Types.ObjectId, ref: "Epreuve" }],
+      default: [],
+    },
+
+    favoris: {
+      type: [{ type: mongoose.Schema.Types.ObjectId, ref: "Epreuve" }],
+      default: [],
+    },
   },
   { timestamps: true }
 );

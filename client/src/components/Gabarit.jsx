@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   BookOpen, FileText, GraduationCap, House, KanbanSquare, LogOut, Moon, Sun,
-  Menu, MessageCircle, MessagesSquare, NotebookPen, Settings, Globe, User,
+  Menu, MessageCircle, MessagesSquare, Upload,NotebookPen, Settings, Globe, User,
 } from "lucide-react";
 import { api } from "../api";
 import "../gabarit.css";
@@ -13,18 +13,20 @@ const modules = [
   { nom: "Accueil", icone: Globe, lien: "/" },
   { nom: "Tableau de bord", icone: House, lien: "/tableau-de-bord" },
   { nom: "Épreuves", icone: FileText, lien: "/epreuves" },
-  { nom: "Questions", icone: MessageCircle },
+  { nom: "Proposer", icone: Upload, lien: "/proposer" },
+  { nom: "Questions", icone: MessageCircle, lien: "/questions" },
   { nom: "Notes", icone: NotebookPen },
   { nom: "Livres", icone: BookOpen },
   { nom: "Chat", icone: MessagesSquare },
   { nom: "TaskBoard", icone: KanbanSquare },
+  { nom: "Profil", icone: User, lien: "/profil" },
 ];
 
 const barre = [
   { nom: "Accueil", icone: House, lien: "/tableau-de-bord" },
   { nom: "Épreuves", icone: FileText, lien: "/epreuves" },
-  { nom: "Questions", icone: MessageCircle },
-  { nom: "Profil", icone: User },
+  { nom: "Questions", icone: MessageCircle, lien: "/questions" },
+  { nom: "Profil", icone: User, lien: "/profil" },
 ];
 
 function Entree({ nom, icone: Icone, lien, fermer }) {
@@ -91,7 +93,9 @@ export default function Gabarit({ children }) {
         <div className="lien">
           <GraduationCap size={28} /> <strong className="texte">MonCampus237</strong>
         </div>
-        {modules.map((m) => <Entree key={m.nom} {...m} fermer={fermer} />)}
+          {modules
+          .filter((m) => !(gestion && m.lien === "/proposer"))
+          .map((m) => <Entree key={m.nom} {...m} fermer={fermer} />)}
         {gestion && (
           <Entree nom="Administration" icone={Settings} lien="/administration" fermer={fermer} />
         )}

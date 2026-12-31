@@ -3,7 +3,7 @@ const c = require("../controllers/questionController");
 const auth = require("../middlewares/auth");
 const role = require("../middlewares/role");
 
-const gestion = role("admin", "responsable");
+const gestion = role("admin", "responsable_ecole", "responsable");
 
 router.post("/:id/reponses", auth, c.repondre);
 router.post("/:id/signaler", auth, c.signaler);
